@@ -6,8 +6,10 @@ module.exports = async (req, res) => {
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
   if (req.method === "OPTIONS") return res.status(204).end();
   if (req.method !== "POST") return res.status(405).json({ error: "POST only" });
-  if (!process.env.APP_CODE || req.headers["x-app-code"] !== process.env.APP_CODE)
-    return res.status(401).json({ error: "Wrong app code" });
+  const want = String(process.env.APP_CODE || "").trim();
+  const got = String(req.headers["x-app-code"] || "").trim();
+  if (!want || got !== want)
+    return res.status(403).json({ error: "Code mismatch: app " + got.length + ", server " + want.length });
   const { image, media_type } = req.body || {};
   if (!image || image.length > 4000000) return res.status(400).json({ error: "Bad image" });
   const model = process.env.MODEL || "gemini-2.5-flash";
